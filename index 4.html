@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paradise Role Play</title>
+<meta name="claude:search" content="Website for Paradise Role Play, a GTA San Andreas multiplayer (SA-MP) roleplay server. Has a home page, server status and player list, a donation shop with real-money prices, and a community forum. Dark red look with animated page transitions.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700;800&family=Oswald:wght@500;700&display=swap">
+<style>
+/* Layout: sticky top bar, one full view at a time (home / server / shop / forum) that slides in on a red-lit dark ground */
+:root{
+  --bg:#0b0607; --bg2:#140a0c; --panel:#1a0d10; --line:#3a1519;
+  --fg:#f4ebe8; --muted:#b39a98; --red:#e11d2e; --red2:#ff4455; --deep:#7a0c17; --ok:#38d27a;
+  --display:"Oswald","Noto Sans Georgian",sans-serif; --body:"Noto Sans Georgian",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(225,29,46,.28),transparent 60%),radial-gradient(700px 400px at -10% 30%,rgba(122,12,23,.35),transparent 60%);
+  background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,6,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-left,0px))}
+.bar{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo i{width:12px;height:12px;background:var(--red);transform:rotate(45deg);box-shadow:0 0 14px var(--red);display:inline-block}
+.logo span{color:var(--red2)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 14px;text-decoration:none;font-weight:500;color:var(--muted);border-radius:6px;position:relative;transition:color .25s}
+nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+nav a:hover,nav a.on{color:var(--fg)}
+nav a.on::after,nav a:hover::after{transform:scaleX(1)}
+.cartbtn{background:var(--red);border:0;color:#fff;font:inherit;font-weight:700;padding:8px 14px;border-radius:6px;cursor:pointer}
+.cartbtn:hover{background:var(--red2)}
+main{position:relative;padding-top:36px}
+.view{display:none}
+.view.show{display:block;animation:in .55s cubic-bezier(.2,.7,.2,1) both}
+.view.out{display:block;animation:out .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateY(-12px)}}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,8vw,84px);font-weight:700}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700}
+h3{font-size:20px;font-weight:500}
+.hero{padding:36px 0 28px;display:grid;gap:20px;max-width:760px}
+.hero h1 em{font-style:normal;color:var(--red2);text-shadow:0 0 40px rgba(225,29,46,.6)}
+.hero p{color:var(--muted);font-size:18px;margin:0;max-width:56ch}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--red2);font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;padding:12px 22px;border-radius:6px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .2s,background .2s,box-shadow .2s}
+.btn:hover{background:var(--red2);transform:translateY(-2px);box-shadow:0 10px 30px -10px var(--red)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.ghost:hover{background:rgba(225,29,46,.15)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--red)}
+.card p{margin:8px 0 0;color:var(--muted)}
+.stat{font-family:var(--display);font-size:44px;font-weight:700;color:var(--red2);line-height:1}
+.label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+section.block{margin-top:44px;display:grid;gap:18px}
+.note{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;color:var(--muted);font-size:14px}
+.note b{color:var(--red2)}
+.ip{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ip code{background:#000;border:1px solid var(--line);padding:10px 14px;border-radius:6px;font-size:18px;letter-spacing:.04em}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:460px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--bg2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}tbody tr:hover{background:rgba(225,29,46,.08)}
+.bar2{height:10px;background:#000;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--red2));width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.prod{display:grid;gap:12px;align-content:start}
+.prod .price{font-family:var(--display);font-size:30px;font-weight:700}
+.prod .price small{font-size:14px;color:var(--muted);font-family:var(--body);font-weight:400}
+.prod ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
+.prod.hot{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,0 20px 50px -30px var(--red)}
+.chip{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:var(--red);color:#fff;padding:3px 9px;border-radius:99px;justify-self:start}
+.cats{display:flex;gap:8px;flex-wrap:wrap}
+.cats button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer;transition:all .2s}
+.cats button.on,.cats button:hover{background:var(--red);border-color:var(--red);color:#fff}
+.thread{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s,padding .2s}
+.thread:last-child{border-bottom:0}
+.thread:hover{background:rgba(225,29,46,.08);padding-left:24px}
+.thread b{font-weight:700}
+.thread small{color:var(--muted)}
+.thread .cnt{grid-row:span 2;align-self:center;color:var(--red2);font-family:var(--display);font-size:20px}
+.thread .body{grid-column:1/-1;display:none;margin-top:8px;color:var(--fg);white-space:pre-wrap;border-left:2px solid var(--red);padding-left:12px}
+.thread.open .body{display:block}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+form{display:grid;gap:10px}
+input,select,textarea{font:inherit;background:#000;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+textarea{min-height:90px;resize:vertical}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px;animation:in .35s both}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.row button{background:none;border:0;color:var(--red2);cursor:pointer;font:inherit}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:560px){.bar{gap:8px;padding:8px 0}.logo{width:100%}nav{flex:1}.thread:hover{padding-left:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#home"><i></i>Paradise <span>Role Play</span></a>
+    <nav id="nav">
+      <a href="#home" data-v="home">მთავარი</a>
+      <a href="#server" data-v="server">სერვერი</a>
+      <a href="#shop" data-v="shop">მაღაზია</a>
+      <a href="#forum" data-v="forum">ფორუმი</a>
+    </nav>
+    <button class="cartbtn" id="cartbtn" type="button">კალათა (<span id="cc">0</span>)</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<div class="view" id="v-home">
+  <div class="hero">
+    <span class="tag"><span class="dot"></span> სერვერი ონლაინ</span>
+    <h1>Paradise <em>Role Play</em></h1>
+    <p>ქართული SA-MP როლური სერვერი. ააშენე კარიერა, შეიძინე ბიზნესი, შეუერთდი ფრაქციას და ეწვიე ქალაქს, რომელიც არასდროს იძინებს.</p>
+    <div class="ip"><code id="ipTop">51.75.44.14:2210</code><button class="btn ghost" type="button" data-copy="ipTop">კოპირება</button></div>
+    <div class="btns"><a class="btn" data-dl href="#" target="_blank" rel="noopener">GTA ჩამოტვირთვა</a><a class="btn ghost" href="#server">სერვერის სტატუსი</a><a class="btn ghost" href="#shop">მაღაზია</a></div>
+  </div>
+  <section class="block">
+    <h2>რას გთავაზობთ</h2>
+    <div class="grid">
+      <div class="card"><h3>ფრაქციები</h3><p>პოლიცია, სასწრაფო, მექანიკოსები და ბანდები, ყველა რეალური წესებით.</p></div>
+      <div class="card"><h3>ეკონომიკა</h3><p>სახლები, ბიზნესები, მანქანები და სამუშაოები. შემოსავალი შენს თამაშზეა დამოკიდებული.</p></div>
+      <div class="card"><h3>აქტიური ადმინისტრაცია</h3><p>ჩივილები და შეკითხვები ფორუმზე განიხილება სწრაფად და სამართლიანად.</p></div>
+    </div>
+  </section>
+  <section class="block">
+    <h2>როგორ დავიწყო</h2>
+    <div class="card" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div style="min-width:0"><span class="label">ჩამოტვირთვა</span><h3>GTA San Andreas + SA-MP</h3><p>თამაშის ფაილები სერვერზე შესასვლელად. ჩამოტვირთვა იხსნება gofile.io-ზე.</p></div>
+      <a class="btn" data-dl href="#" target="_blank" rel="noopener">ჩამოტვირთვა</a>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="label">ნაბიჯი 1</span><h3>SA-MP 0.3.7</h3><p>დააყენე GTA San Andreas და SA-MP კლიენტი.</p></div>
+      <div class="card"><span class="label">ნაბიჯი 2</span><h3>დაამატე სერვერი</h3><p>SA-MP-ში დაამატე ზემოთ მოცემული IP და დააჭირე Connect.</p></div>
+      <div class="card"><span class="label">ნაბიჯი 3</span><h3>რეგისტრაცია</h3><p>შექმენი პერსონაჟი და წაიკითხე წესები ფორუმზე.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- SERVER -->
+<div class="view" id="v-server">
+  <h2>სერვერის მონაცემები</h2>
+  <section class="block">
+    <div class="note" id="srvNote">მონაცემები იტვირთება...</div>
+    <div class="grid">
+      <div class="card"><span class="label">სტატუსი</span><div class="stat" id="stat">...</div></div>
+      <div class="card"><span class="label">მოთამაშეები</span><div class="stat"><span id="pc">0</span> / <span id="pmax">0</span></div><div class="bar2" style="margin-top:12px"><i id="pbar"></i></div></div>
+      <div class="card"><span class="label">Ping</span><div class="stat"><span id="ping">0</span> ms</div></div>
+      <div class="card"><span class="label">გეიმმოდი</span><div class="stat" id="gm" style="font-size:24px;word-break:break-word">...</div></div>
+    </div>
+    <div class="card"><span class="label">IP მისამართი</span>
+      <div class="ip" style="margin-top:8px"><code id="ipSrv">51.75.44.14:2210</code><button class="btn ghost" type="button" data-copy="ipSrv">კოპირება</button></div></div>
+    <h3>ონლაინ მოთამაშეები</h3>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>სახელი</th><th>ქულა</th><th>Ping</th></tr></thead><tbody id="plist"></tbody></table></div>
+  </section>
+</div>
+
+<!-- SHOP -->
+<div class="view" id="v-shop">
+  <h2>მაღაზია</h2>
+  <section class="block">
+    <p style="margin:0;color:var(--muted)">შენატანი სერვერს ეხმარება განვითარებაში. ფასები არის რეალურ ფულში (ლარი).</p>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="products"></div>
+  </section>
+</div>
+
+<!-- FORUM -->
+<div class="view" id="v-forum">
+  <h2>ფორუმი</h2>
+  <section class="block">
+    <div class="cats" id="fcats"></div>
+    <div class="box" id="threads"></div>
+    <h3>ახალი თემა</h3>
+    <div class="card">
+      <form id="tform">
+        <input id="tname" placeholder="შენი სახელი (Name_Surname)" required maxlength="40">
+        <select id="tcat"><option>სიახლეები</option><option>წესები</option><option>ზოგადი</option><option>ჩივილები</option><option>წინადადებები</option></select>
+        <input id="ttitle" placeholder="თემის სათაური" required maxlength="90">
+        <textarea id="tbody" placeholder="ტექსტი" required maxlength="1500"></textarea>
+        <button class="btn" type="submit">გამოქვეყნება</button>
+      </form>
+      <p class="note" style="margin:12px 0 0">თემები ამ დემო-ვერსიაში ინახება მხოლოდ შენს ბრაუზერში. საერთო ფორუმისთვის სჭირდება მონაცემთა ბაზა.</p>
+    </div>
+  </section>
+</div>
+
+<footer><span>© Paradise Role Play</span><span>არ არის დაკავშირებული Rockstar Games-თან ან SA-MP გუნდთან.</span></footer>
+</main>
+
+<!-- CART -->
+<div class="modal" id="cart">
+  <div class="sheet">
+    <div class="row"><h3>კალათა</h3><button type="button" id="closeCart">დახურვა</button></div>
+    <div id="cartItems"></div>
+    <div class="row"><b>ჯამი</b><span class="stat" style="font-size:30px"><span id="total">0</span> ₾</span></div>
+    <input id="nick" placeholder="თამაშის სახელი (Name_Surname)" maxlength="40">
+    <button class="btn" type="button" id="pay">გადახდა</button>
+    <div class="note" id="payNote" hidden></div>
+  </div>
+</div>
+
+<script>
+/* ===== კონფიგურაცია: შეცვალე შენი მონაცემებით ===== */
+var CONFIG = {
+  downloadLink: "https://gofile.io/d/HOhhxmfg",   // GTA / კლიენტის ჩამოტვირთვის ბმული
+  paymentLink: "",                      // გადახდის ბმული (Stripe / PayPal / BOG / TBC), დატოვე ცარიელი სანამ არ გაქვს
+  contact: "Discord: შენი_ბმული"        // ინსტრუქცია მყიდველისთვის, თუ ბმული ჯერ არ არის
+};
+
+var PRODUCTS = [
+  {id:"vb",cat:"VIP",name:"VIP Bronze",price:10,perks:["30 დღე","+10% ხელფასი","VIP ჩატი"]},
+  {id:"vs",cat:"VIP",name:"VIP Silver",price:20,perks:["30 დღე","+20% ხელფასი","უნიკალური სკინი","რიგის პრიორიტეტი"],hot:1},
+  {id:"vg",cat:"VIP",name:"VIP Gold",price:35,perks:["30 დღე","+35% ხელფასი","2 უნიკალური სკინი","რიგის პრიორიტეტი"]},
+  {id:"m1",cat:"ფული",name:"$250,000",price:5,perks:["თამაშის შიდა ვალუტა"]},
+  {id:"m2",cat:"ფული",name:"$1,000,000",price:15,perks:["თამაშის შიდა ვალუტა","+10% ბონუსი"],hot:1},
+  {id:"m3",cat:"ფული",name:"$5,000,000",price:60,perks:["თამაშის შიდა ვალუტა","+25% ბონუსი"]},
+  {id:"c1",cat:"მანქანები",name:"სპორტ-კარი",price:12,perks:["უნიკალური მოდელი","პირადი ნომერი"]},
+  {id:"c2",cat:"მანქანები",name:"ჯიპი",price:15,perks:["უნიკალური მოდელი","ტიუნინგი"]},
+  {id:"h1",cat:"სახლები",name:"პრემიუმ სახლი",price:25,perks:["დიდი ინტერიერი","ავტოფარეხი 4 ადგილზე"]},
+  {id:"n1",cat:"სხვა",name:"სახელის შეცვლა",price:3,perks:["ერთჯერადი"]}
+];
+var THREADS = [
+  {t:"მოგესალმებით Paradise Role Play-ზე!",c:"სიახლეები",a:"Admin",n:12,b:"სერვერი გაიხსნა. წესები იხილეთ შესაბამის განყოფილებაში."},
+  {t:"სერვერის წესები (სავალდებულო წასაკითხი)",c:"წესები",a:"Admin",n:4,b:"1. DM აკრძალულია.\n2. RP წესები სავალდებულოა.\n3. ადმინისტრაციის ბრძანებები სრულდება."},
+  {t:"ვეძებ ბანდას, ვინ იღებს ახალბედას?",c:"ზოგადი",a:"Giorgi_Beridze",n:7,b:"გამარჯობა, ახალი ვარ და ფრაქციას ვეძებ."},
+  {t:"ჩივილი მოთამაშეზე: წესების დარღვევა",c:"ჩივილები",a:"Nika_Kapanadze",n:2,b:"ჩივილის ფორმატი: თარიღი, მოთამაშის სახელი, სკრინშოტი."},
+  {t:"შემოთავაზება: ახალი სამუშაო",c:"წინადადებები",a:"Luka_Maisuradze",n:9,b:"დავამატოთ კურიერის სამუშაო, ეკონომიკისთვის კარგი იქნება."}
+];
+
+function $(s){return document.querySelector(s)}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+
+/* IP */
+document.querySelectorAll("[data-dl]").forEach(function(a){a.href=CONFIG.downloadLink});
+document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){
+  var el=$("#"+b.dataset.copy),old=b.textContent;
+  function done(){b.textContent="დაკოპირდა";setTimeout(function(){b.textContent=old},1400)}
+  try{navigator.clipboard.writeText(el.textContent).then(done,function(){sel(el)})}catch(e){sel(el)}
+  function sel(n){var r=document.createRange();r.selectNodeContents(n);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+}});
+
+/* Views with transitions */
+var current=null,views=["home","server","shop","forum"];
+function show(v){
+  if(views.indexOf(v)<0)v="home";
+  if(v===current)return;
+  var prev=current&&$("#v-"+current),next=$("#v-"+v);
+  document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.v===v)});
+  function go(){
+    if(prev)prev.classList.remove("show","out");
+    next.classList.add("show");current=v;scrollTo(0,0);
+    if(v==="server")animateServer();
+  }
+  if(prev){prev.classList.add("out");setTimeout(go,230)}else go();
+}
+addEventListener("hashchange",function(){show(location.hash.slice(1))});
+
+/* Server: real data from /api/status (see server.js) */
+var pollTimer=null;
+function setTop(online){
+  var tag=$(".hero .tag");
+  tag.innerHTML='<span class="dot" style="'+(online?"":"background:var(--red);box-shadow:0 0 10px var(--red);animation:none")+'"></span> '+(online?"სერვერი ონლაინ":"სერვერი ოფლაინ");
+}
+function animateNum(el,to){
+  var from=parseInt(el.textContent,10)||0,start=performance.now();
+  function tick(t){var k=Math.min(1,(t-start)/700);el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+}
+function loadStatus(){
+  return fetch("/api/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    $("#ipTop").textContent=d.address;$("#ipSrv").textContent=d.address;
+    setTop(d.online);
+    var st=$("#stat");
+    if(!d.online){
+      st.textContent="OFFLINE";st.style.color="var(--red2)";
+      $("#srvNote").hidden=false;$("#srvNote").textContent="სერვერი ამჟამად არ პასუხობს.";
+      animateNum($("#pc"),0);$("#pbar").style.width="0";$("#ping").textContent="0";$("#gm").textContent="-";
+      $("#plist").innerHTML='<tr><td colspan="4" style="color:var(--muted)">სერვერი ოფლაინია.</td></tr>';
+      return;
+    }
+    st.textContent="ONLINE";st.style.color="var(--ok)";
+    $("#srvNote").hidden=true;
+    animateNum($("#pc"),d.players);$("#pmax").textContent=d.maxPlayers;
+    $("#pbar").style.width=(d.maxPlayers?d.players/d.maxPlayers*100:0)+"%";
+    $("#ping").textContent=d.ping;$("#gm").textContent=d.gamemode||"-";
+    $("#plist").innerHTML=d.list.length?d.list.map(function(p){
+      return "<tr><td>"+p.id+"</td><td>"+esc(p.name)+"</td><td>"+p.score+"</td><td>"+p.ping+"</td></tr>";
+    }).join(""):'<tr><td colspan="4" style="color:var(--muted)">'+(d.players?"სია ხელმისაწვდომი არ არის (100-ზე მეტი მოთამაშე).":"ამჟამად არავინ არის ონლაინ.")+'</td></tr>';
+  }).catch(function(){
+    setTop(false);
+    $("#srvNote").hidden=false;$("#srvNote").textContent="სტატუსის API არ პასუხობს. გაუშვი server.js (იხილე README).";
+    $("#stat").textContent="?";
+  });
+}
+function animateServer(){
+  loadStatus();
+  clearInterval(pollTimer);
+  pollTimer=setInterval(function(){if(current==="server")loadStatus();else clearInterval(pollTimer)},10000);
+}
+loadStatus();
+
+/* Shop */
+var cart={},shopCat="ყველა";
+function renderCats(){
+  var cs=["ყველა"].concat(PRODUCTS.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}));
+  $("#cats").innerHTML=cs.map(function(c){return '<button type="button" class="'+(c===shopCat?"on":"")+'" data-c="'+c+'">'+c+'</button>'}).join("");
+  $("#cats").querySelectorAll("button").forEach(function(b){b.onclick=function(){shopCat=b.dataset.c;renderCats();renderProducts()}});
+}
+function renderProducts(){
+  $("#products").innerHTML=PRODUCTS.filter(function(p){return shopCat==="ყველა"||p.cat===shopCat}).map(function(p){
+    return '<div class="card prod'+(p.hot?" hot":"")+'">'+(p.hot?'<span class="chip">პოპულარული</span>':'')+
+      '<h3>'+p.name+'</h3><div class="price">'+p.price+' ₾ <small>/ '+p.cat+'</small></div>'+
+      '<ul>'+p.perks.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>'+
+      '<button class="btn" type="button" data-id="'+p.id+'">კალათაში დამატება</button></div>';
+  }).join("");
+  $("#products").querySelectorAll("button").forEach(function(b){b.onclick=function(){cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;renderCart();b.textContent="დაემატა";setTimeout(function(){b.textContent="კალათაში დამატება"},900)}});
+}
+function renderCart(){
+  var ids=Object.keys(cart),total=0,count=0;
+  $("#cartItems").innerHTML=ids.length?ids.map(function(id){
+    var p=PRODUCTS.filter(function(x){return x.id===id})[0],q=cart[id];total+=p.price*q;count+=q;
+    return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+p.name+' × '+q+'</span><span>'+p.price*q+' ₾ <button type="button" data-rm="'+id+'">წაშლა</button></span></div>';
+  }).join(""):'<p style="color:var(--muted)">კალათა ცარიელია.</p>';
+  $("#total").textContent=total;$("#cc").textContent=count;
+  $("#cartItems").querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){delete cart[b.dataset.rm];renderCart()}});
+}
+$("#cartbtn").onclick=function(){$("#cart").classList.add("show")};
+$("#closeCart").onclick=function(){$("#cart").classList.remove("show")};
+$("#cart").onclick=function(e){if(e.target===this)this.classList.remove("show")};
+$("#pay").onclick=function(){
+  var note=$("#payNote");note.hidden=false;
+  if(!Object.keys(cart).length){note.textContent="ჯერ დაამატე რამე კალათაში.";return}
+  var nick=$("#nick").value.trim();
+  if(!nick){note.textContent="მიუთითე თამაშის სახელი, რომ შენატანი სწორ ანგარიშზე ჩაირიცხოს.";return}
+  if(CONFIG.paymentLink){
+    note.innerHTML='გადახდის გვერდი: <a href="'+esc(CONFIG.paymentLink)+'" target="_blank" rel="noopener" style="color:var(--red2)">გახსნა</a>. თანხის მითითებაში ჩაწერე სახელი: '+esc(nick);
+  }else{
+    note.textContent="გადახდის სისტემა ჯერ არ არის მიერთებული. დაუკავშირდი ადმინისტრაციას: "+CONFIG.contact+". შეკვეთა ჯერ არ გაგზავნილა და თანხა არ ჩამოგეჭრება.";
+  }
+};
+
+/* Forum */
+var fcat="ყველა",store=[];
+try{store=JSON.parse(localStorage.getItem("prp_threads")||"[]")}catch(e){}
+function renderForum(){
+  var cs=["ყველა","სიახლეები","წესები","ზოგადი","ჩივილები","წინადადებები"];
+  $("#fcats").innerHTML=cs.map(function(c){return '<button type="button" class="'+(c===fcat?"on":"")+'" data-c="'+c+'">'+c+'</button>'}).join("");
+  $("#fcats").querySelectorAll("button").forEach(function(b){b.onclick=function(){fcat=b.dataset.c;renderForum()}});
+  var all=store.concat(THREADS).filter(function(t){return fcat==="ყველა"||t.c===fcat});
+  $("#threads").innerHTML=all.length?all.map(function(t){
+    return '<div class="thread"><b>'+esc(t.t)+'</b><span class="cnt">'+t.n+'</span><small>'+esc(t.c)+' · '+esc(t.a)+'</small><div class="body">'+esc(t.b)+'</div></div>';
+  }).join(""):'<div class="thread"><small>ამ განყოფილებაში თემები ჯერ არ არის.</small></div>';
+  $("#threads").querySelectorAll(".thread").forEach(function(el){el.onclick=function(){el.classList.toggle("open")}});
+}
+$("#tform").onsubmit=function(e){
+  e.preventDefault();
+  store.unshift({t:$("#ttitle").value,c:$("#tcat").value,a:$("#tname").value,n:0,b:$("#tbody").value});
+  try{localStorage.setItem("prp_threads",JSON.stringify(store))}catch(x){}
+  this.reset();fcat="ყველა";renderForum();
+};
+
+renderCats();renderProducts();renderCart();renderForum();
+show(location.hash.slice(1)||"home");
+</script>
+</body>
+</html>
